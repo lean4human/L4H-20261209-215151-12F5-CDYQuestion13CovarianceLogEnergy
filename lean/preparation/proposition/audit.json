@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Real laws embedded into the complex plane and atomic laws are admissible when the same moment conditions hold.",
+      "clause": "entry-law",
+      "conclusion": "These hypotheses encode the paper’s centered law of unit variance through complex mean zero and second absolute moment one.",
+      "definitions": "EntryLaw fixes the total mass, the integrals of the entry and its squared norm, and their integrability.",
+      "dependencies": "The integrability clauses give the intended meaning to the Bochner integrals and follow from the source moment condition.",
+      "hypotheses": "A probability law with finite second moment has integrable entries by Cauchy–Schwarz against the constant one.",
+      "nonvacuity": "The circular complex Gaussian of variance one is an admissible law, as are the smooth laws used in the upstream refutation.",
+      "quantifiers": "A single universally quantified complex probability law is fixed before choosing any matrix dimension.",
+      "scope_and_credit": "The fixed-law reading agrees with the common entry family in the paper and the archived binding for Question 1.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The product has a single coordinate at dimension one, so its distribution is the original entry law on that coordinate.",
+      "clause": "iid-entries",
+      "conclusion": "The construction gives all n squared entries their common law and mutual independence within each dimension.",
+      "definitions": "The finite product of the entry measure is pushed forward along the coordinate map to square complex matrices.",
+      "dependencies": "The finite product and matrix coordinate map are Mathlib operations on the Borel spaces of finite complex arrays.",
+      "hypotheses": "EntryLaw supplies a probability measure for each factor, which yields a probability law on square matrices.",
+      "nonvacuity": "Applying the product construction to a centered unit-variance Gaussian gives the matrices used in the paper’s Laguerre case.",
+      "quantifiers": "For every positive integer n, the index set Fin n × Fin n carries a copy of the same law at every coordinate.",
+      "scope_and_credit": "The source uses i.i.d. entries across each square matrix, and the energies only depend on a marginal law at each dimension.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero and repeated eigenvalues retain their full algebraic multiplicities. Dimension one is the Dirac measure at the squared entry modulus.",
+      "clause": "normalized-spectrum",
+      "conclusion": "The spectral theorem gives the empirical measure of the normalized Gram matrix as a probability measure on the nonnegative reals.",
+      "definitions": "Hermitian eigenvalues are taken for A times its conjugate transpose, divided by n, and given Dirac weights of one over n.",
+      "dependencies": "The Hermitian matrix API supplies real eigenvalues indexed by Fin n and conjugate transposition supplies the Gram construction.",
+      "hypotheses": "Taking a complex square Gram matrix gives a Hermitian positive semidefinite matrix. The normalization uses a positive integer.",
+      "nonvacuity": "Every square complex realization has n Hermitian eigenvalues counted with multiplicities and produces the prescribed probability measure.",
+      "quantifiers": "The construction is defined on each positive dimension and sums over all n eigenvalue positions, including multiplicities.",
+      "scope_and_credit": "The spectral multiset is from p. 1 of the paper and its normalization is the square covariance setup on p. 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At dimension one the mean is the law of the entry squared modulus and includes atoms whenever that law has atoms.",
+      "clause": "mean-measure",
+      "conclusion": "The input to penalizedEnergy is the deterministic expected empirical measure, so the quadratic energy acts on the mean itself.",
+      "definitions": "Measure.bind integrates the empirical spectral kernel over the matrix law and evaluates the mean measure on measurable sets.",
+      "dependencies": "The fixed spectral module proves measurability of the empirical kernel and records its bind evaluation on measurable sets.",
+      "hypotheses": "The kernel is measurable by continuity of Hermitian eigenvalues and measurability of Dirac measures and finite sums.",
+      "nonvacuity": "Each sample gives a probability measure, and averaging its total mass under a probability law preserves total mass one.",
+      "quantifiers": "The mean is taken over the matrix distribution for each positive dimension and each fixed admissible entry law.",
+      "scope_and_credit": "This is the paper’s order of expectation and energy in the expression for Question 1.3 on p. 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The diagonal contributes positive infinity at atoms. On nonnegative support the negative kernel is at most x + y, so its integral is finite.",
+      "clause": "penalized-energy",
+      "conclusion": "Subtracting the negative integral and adding the linear moment yields the paper’s logarithmic energy with its unit first-moment penalty.",
+      "definitions": "The positive and negative parts of log of the reciprocal gap are integrated as extended nonnegative quantities, then the first moment is added.",
+      "dependencies": "The formula combines the p. 2 kernel and p. 4 penalty. The same kernel is well defined on finite-first-moment laws on the nonnegative axis.",
+      "hypotheses": "The relevant measures have nonnegative support and finite first moment. The Gram trace and unit entry second moment give average first moment one.",
+      "nonvacuity": "The compact Marchenko–Pastur law has finite energy and the extended real convention also accommodates atomic empirical means.",
+      "quantifiers": "The double integral uses the same input measure in both variables and the penalty integrates a single real variable.",
+      "scope_and_credit": "The first-moment extension preserves the p. 4 entry hypotheses, including the finite-variance heavy-tailed choices considered on p. 20.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero Lean uses the zero density branch. At four and above the positive part in the numerator is zero, and points carry no atoms.",
+      "clause": "marchenko-pastur",
+      "conclusion": "The density with respect to restricted volume produces the square Marchenko–Pastur measure used by the limit clause.",
+      "definitions": "The target uses Lebesgue density sqrt of 4 minus x divided by 2π sqrt of x on the interval from zero to four.",
+      "dependencies": "Mathlib’s withDensity and real square root express the same nonnegative Lebesgue density as the paper’s p. 4 display.",
+      "hypotheses": "The law is supported on the nonnegative axis and corresponds to the square aspect ratio in Question 1.3.",
+      "nonvacuity": "Under x = s squared the density becomes sqrt of 4 minus s squared divided by π on (0,2), giving total mass one.",
+      "quantifiers": "A single dimension-independent reference distribution is used as the comparison limit for every admissible entry law.",
+      "scope_and_credit": "The paper specifies the square Marchenko–Pastur law, and its rectangular variants appear as separate suggestions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The first comparison is dimension two against dimension one. The extended-real order also admits equality at positive infinity.",
+      "clause": "nonincrease",
+      "conclusion": "The later energy appears on the left of ≤, so equal values are allowed and every increase violates the clause.",
+      "definitions": "The index n of type Nat in Lean corresponds to the paper’s current dimension n+1, whose successor is n+2.",
+      "dependencies": "The comparison uses the same average spectral measure and penalized logarithmic energy at each of the two sizes.",
+      "hypotheses": "Both compared energies use the same law and a positive size. The two positivity witnesses only discharge the indexing condition.",
+      "nonvacuity": "Every positive dimension is reached by the shifted index, and the Gaussian case gives a strictly decreasing example in the source.",
+      "quantifiers": "For every eligible fixed entry law the nonincrease must hold from each positive dimension to its successor.",
+      "scope_and_credit": "This is the monotonicity part of the source’s downward arrow. TrureTuring refutes it at dimensions two and three.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The sequence begins at dimension one. Starting the natural index at zero only shifts the size by one and preserves the limit.",
+      "clause": "energy-limit",
+      "conclusion": "The equality of the limit to the penalized Marchenko–Pastur value is the second conjunct of the frozen proposition.",
+      "definitions": "Tendsto atTop into the neighborhood filter of the Marchenko–Pastur penalized energy expresses convergence in EReal.",
+      "dependencies": "This limit concerns penalizedEnergy on meanSpectralMeasure and uses the order topology for the extended reals.",
+      "hypotheses": "The limit uses the same square spectral model, fixed entry law, and linear moment penalty as the consecutive inequalities.",
+      "nonvacuity": "The square Laguerre calculation gives a convergent sequence in the paper and the reference measure has finite energy.",
+      "quantifiers": "For every eligible fixed entry law the full energy sequence at increasing positive dimensions must converge to the same reference energy.",
+      "scope_and_credit": "The paper also asks for this convergence. The pinned refutation selects the earlier conjunct and leaves convergence alone unresolved.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "8a7e33d350b4ee28bb00a8f28ec322fa7b2eca8f1b615901925c27fcb1f7ae55",
+  "repository": "lean4human/L4H-20261209-215151-12F5-CDYQuestion13CovarianceLogEnergy",
+  "reviewer_operation": "site-review-mjj2Ypwa1urLpPKiTWSL1dJ1uG0jAKtFvczA-ThVyIY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Question 1.3 and its preceding displays on p. 4 supply the fixed centered unit-variance entry law, the normalized square Gram matrix, the linear moment penalty and the square Marchenko–Pastur reference. Pages 1 and 2 supply the empirical spectrum with multiplicities and the logarithmic kernel. The frozen manuscript and Lean represent each definition and hypothesis, average the spectrum first, and retain both conjuncts of the downward arrow. Finite first moments control the negative kernel on nonnegative spectra, so the extended energy remains meaningful for the finite-variance scope. The paper’s square Laguerre theorem and the fixed general refutation are credited separately.",
+  "source_digest": "823f102da65476a819826014548f98afb2803cb47551e24b42aa9e59f82b7068",
+  "target_id": "proposition"
+}
