@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Fix a probability law $\\rho$ on $\\mathbb C$ with $\\int_{\\mathbb C} z\\,d\\rho(z)=0$ and $\\int_{\\mathbb C}|z|^2\\,d\\rho(z)=1$.",
+      "id": "entry-law",
+      "lean_fragment": "def CDYCovarianceLogEnergy.EntryLaw (μ : Measure ℂ) : Prop :=\n  μ Set.univ = 1 ∧\n    Integrable (fun z : ℂ => z) μ ∧\n    Integrable (fun z : ℂ => ‖z‖ ^ 2) μ ∧\n    (∫ z : ℂ, z ∂μ) = 0 ∧\n    (∫ z : ℂ, ‖z‖ ^ 2 ∂μ) = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $n\\ge 1$, all $n^2$ entries of $X_n$ are independent with this same law.",
+      "id": "iid-entries",
+      "lean_fragment": "noncomputable def CDYCovarianceLogEnergy.matrixLaw (n : ℕ) (μ : Measure ℂ) :\n    Measure (Matrix (Fin n) (Fin n) ℂ) :=\n  Measure.map (fun f : Fin n × Fin n → ℂ => fun i j => f (i, j))\n    (Measure.pi (fun _ : Fin n × Fin n => μ))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "let $X_n$ be the $n\\times n$ matrix of independent entries and let $\\lambda_1,\\ldots,\\lambda_n$ be the eigenvalues of $X_nX_n^*/n$, counted with algebraic multiplicity. Here $X_n^*$ is the conjugate transpose. Write $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$",
+      "id": "normalized-spectrum",
+      "lean_fragment": "theorem CDYCovarianceLogEnergy.gramHermitian (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) :\n    (A * Aᴴ).IsHermitian := by\n  exact Matrix.isHermitian_mul_conjTranspose_self A\n\nnoncomputable def CDYCovarianceLogEnergy.gramEigenvalue (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ)\n    (i : Fin n) : ℝ := (CDYCovarianceLogEnergy.gramHermitian n A).eigenvalues i\n\nnoncomputable def CDYCovarianceLogEnergy.empiricalSpectralMeasure (n : ℕ) (_hn : 0 < n)\n    (A : Matrix (Fin n) (Fin n) ℂ) : Measure ℝ :=\n  (n : ℝ≥0∞)⁻¹ • ∑ i : Fin n, Measure.dirac (CDYCovarianceLogEnergy.gramEigenvalue n A i / n)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$\\bar\\mu_n=\\mathbb E[\\mu_n]$, where the expectation is taken over $X_n$.",
+      "id": "mean-measure",
+      "lean_fragment": "noncomputable def CDYCovarianceLogEnergy.meanSpectralMeasure (n : ℕ) (hn : 0 < n)\n    (μ : Measure ℂ) : Measure ℝ :=\n  (CDYCovarianceLogEnergy.matrixLaw n μ).bind (fun A => CDYCovarianceLogEnergy.empiricalSpectralMeasure n hn A)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For these measures on $[0,\\infty)$ define the penalized logarithmic energy by\n$$\n\\mathcal E^{(1)}(\\nu)=\n\\iint \\log\\!\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\int x\\,d\\nu(x).\n$$\nThe kernel is $+\\infty$ on the diagonal, and the energy is interpreted in the extended reals.",
+      "id": "penalized-energy",
+      "lean_fragment": "noncomputable def CDYCovarianceLogEnergy.logPositiveKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then ∞ else ENNReal.ofReal (max (Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYCovarianceLogEnergy.logNegativeKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then 0 else ENNReal.ofReal (max (-Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYCovarianceLogEnergy.logarithmicEnergy (μ : Measure ℝ) : EReal :=\n  (∫⁻ x, ∫⁻ y, CDYCovarianceLogEnergy.logPositiveKernel x y ∂μ ∂μ : EReal) -\n    (∫⁻ x, ∫⁻ y, CDYCovarianceLogEnergy.logNegativeKernel x y ∂μ ∂μ : EReal)\n\nnoncomputable def CDYCovarianceLogEnergy.firstMoment (μ : Measure ℝ) : EReal :=\n  ENNReal.toEReal (∫⁻ x, ENNReal.ofReal (max x 0) ∂μ)\n\nnoncomputable def CDYCovarianceLogEnergy.penalizedEnergy (μ : Measure ℝ) : EReal :=\n  CDYCovarianceLogEnergy.logarithmicEnergy μ + CDYCovarianceLogEnergy.firstMoment μ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $\\mu_{\\mathrm{MP}}$ be the square Marchenko–Pastur law, with density $\\frac{\\sqrt{4-x}}{2\\pi\\sqrt{x}}$ for $0<x<4$ and zero elsewhere.",
+      "id": "marchenko-pastur",
+      "lean_fragment": "noncomputable def CDYCovarianceLogEnergy.marchenkoPasturDensity (x : ℝ) : ℝ≥0∞ :=\n  if 0 < x then\n    ENNReal.ofReal (Real.sqrt (max (4 - x) 0) /\n      (2 * Real.pi * Real.sqrt x))\n  else 0\n\nnoncomputable def CDYCovarianceLogEnergy.marchenkoPastur : Measure ℝ :=\n  Measure.withDensity (Measure.restrict MeasureTheory.volume (Set.Ici 0))\n    CDYCovarianceLogEnergy.marchenkoPasturDensity",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\mathcal E^{(1)}(\\bar\\mu_{n+1})\\le \\mathcal E^{(1)}(\\bar\\mu_n)\n\\quad\\text{for all }n\\ge 1,\\qquad",
+      "id": "nonincrease",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (μ : Measure ℂ), CDYCovarianceLogEnergy.EntryLaw μ →\n    (∀ n : ℕ,\n      CDYCovarianceLogEnergy.penalizedEnergy (CDYCovarianceLogEnergy.meanSpectralMeasure (n + 2) (by omega) μ) ≤\n        CDYCovarianceLogEnergy.penalizedEnergy (CDYCovarianceLogEnergy.meanSpectralMeasure (n + 1) (by omega) μ)) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\lim_{n\\to\\infty}\\mathcal E^{(1)}(\\bar\\mu_n)=\\mathcal E^{(1)}(\\mu_{\\mathrm{MP}})?",
+      "id": "energy-limit",
+      "lean_fragment": "    Tendsto\n      (fun n : ℕ => CDYCovarianceLogEnergy.penalizedEnergy (CDYCovarianceLogEnergy.meanSpectralMeasure (n + 1) (by omega) μ))\n      atTop (nhds (CDYCovarianceLogEnergy.penalizedEnergy CDYCovarianceLogEnergy.marchenkoPastur))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d9dbd3239f9b8dbec25a806ecfe3d26233c616ad",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target expresses both finite-step nonincrease and energy convergence for all fixed centered complex entry laws of unit variance. The cited refutation gives an increase from dimensions two to three.",
+      "credit": "Djalil Chafaï, Benjamin Dadoun, and Pierre Youssef posed Question 1.3 and settled the square Laguerre case in Theorem 1.3. The fixed universal refutation is due to the TrureTuring contributors.",
+      "motivation": "The paper asks whether the energy penalized by the first moment decreases to its equilibrium value along the mean square sample covariance spectra.",
+      "statement": "For a fixed entry law $\\rho$ as below, let $X_n$ be the $n\\times n$ matrix of independent entries and let $\\lambda_1,\\ldots,\\lambda_n$ be the eigenvalues of $X_nX_n^*/n$, counted with algebraic multiplicity. Here $X_n^*$ is the conjugate transpose. Write $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$ and $\\bar\\mu_n=\\mathbb E[\\mu_n]$, where the expectation is taken over $X_n$.\n\nFor these measures on $[0,\\infty)$ define the penalized logarithmic energy by\n$$\n\\mathcal E^{(1)}(\\nu)=\n\\iint \\log\\!\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\int x\\,d\\nu(x).\n$$\nThe kernel is $+\\infty$ on the diagonal, and the energy is interpreted in the extended reals. Let $\\mu_{\\mathrm{MP}}$ be the square Marchenko–Pastur law, with density $\\frac{\\sqrt{4-x}}{2\\pi\\sqrt{x}}$ for $0<x<4$ and zero elsewhere.\n\nFor every such $\\rho$, is it true that\n$$\n\\mathcal E^{(1)}(\\bar\\mu_{n+1})\\le \\mathcal E^{(1)}(\\bar\\mu_n)\n\\quad\\text{for all }n\\ge 1,\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(1)}(\\bar\\mu_n)=\\mathcal E^{(1)}(\\mu_{\\mathrm{MP}})?\n$$",
+      "title": "Logarithmic energy monotonicity for square sample covariance matrices (Chafaï–Dadoun–Youssef, Question 1.3)"
+    },
+    "zh": {
+      "contribution": "Lean 在每个固定的零均值、单位方差复数元素分布下，同时表达逐维非增和能量收敛。上游引用给出从第 2 维到第 3 维能量上升的反例。",
+      "credit": "Djalil Chafaï、Benjamin Dadoun 和 Pierre Youssef 提出问题 1.3，并在定理 1.3 解决方形 Laguerre 酉系综情形。一般命题的固定 Lean 否证由 TrureTuring 贡献者给出。",
+      "motivation": "论文用带一阶矩惩罚的对数能量衡量方形样本协方差的平均谱测度，询问该能量是否随维度非增并收敛到平衡值。",
+      "statement": "固定一个满足下述条件的元素分布 $\\rho$，令 $X_n$ 为相应的 $n\\times n$ 随机矩阵。记 $X_n^*$ 为其共轭转置，$\\lambda_1,\\ldots,\\lambda_n$ 为 $X_nX_n^*/n$ 的特征值，按代数重数计。令 $\\mu_n=\\frac1n\\sum_{i=1}^n\\delta_{\\lambda_i}$ 为经验谱测度，$\\bar\\mu_n=\\mathbb E[\\mu_n]$ 为对 $X_n$ 取期望得到的平均谱测度。\n\n对这里的 $[0,\\infty)$ 上的测度，定义带一阶矩惩罚的对数能量\n$$\n\\mathcal E^{(1)}(\\nu)=\n\\iint \\log\\!\\frac{1}{|x-y|}\\,d\\nu(x)\\,d\\nu(y)\n+\\int x\\,d\\nu(x).\n$$\n在对角线上取对数核为 $+\\infty$，能量在扩展实数中取值。设 $\\mu_{\\mathrm{MP}}$ 为方形情形的 Marchenko–Pastur 律，其密度在 $0<x<4$ 时为 $\\frac{\\sqrt{4-x}}{2\\pi\\sqrt{x}}$，其他位置为零。\n\n对每个这样的 $\\rho$，下列两个条件是否同时成立？\n$$\n\\mathcal E^{(1)}(\\bar\\mu_{n+1})\\le \\mathcal E^{(1)}(\\bar\\mu_n)\n\\quad\\text{对所有 }n\\ge 1,\\qquad\n\\lim_{n\\to\\infty}\\mathcal E^{(1)}(\\bar\\mu_n)=\\mathcal E^{(1)}(\\mu_{\\mathrm{MP}}).\n$$",
+      "title": "方形样本协方差矩阵的对数能量单调性（Chafaï–Dadoun–Youssef 问题 1.3）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-215151-12F5-CDYQuestion13CovarianceLogEnergy",
+  "review_scope": {
+    "boundary_cases": "The first dimension is one. Zero and repeated eigenvalues are counted with multiplicity. Atoms can give infinite energy and the density endpoints carry no mass.",
+    "correspondence": {
+      "conclusion": "The downward arrow in the question contains the nonincrease of all consecutive energies and convergence of the full energy sequence to the specified square equilibrium value.",
+      "correspondence": "The measurable empirical spectral kernel is averaged under the product law before penalizedEnergy is applied. The shifted natural index covers exactly the positive dimensions.",
+      "definitions": "The paper defines the spectral multiset and empirical measure on p. 1, the reciprocal-gap kernel on p. 2, and the first-moment penalty and equilibrium density on p. 4.",
+      "hypotheses": "A single probability law on the complex numbers is centered and has second absolute moment one. Its finite product models the independent entries at each positive dimension.",
+      "reviewer": "site-review-mjj2Ypwa1urLpPKiTWSL1dJ1uG0jAKtFvczA-ThVyIY",
+      "scope": "The frozen target records the universal square-model question. Theorem 1.3 addresses square Laguerre and the fixed TrureTuring result refutes the general conjunction through monotonicity.",
+      "source_statement": "Question 1.3 on printed p. 4 asks whether the first-moment-penalized energy of the mean square covariance spectrum decreases to its square Marchenko–Pastur value."
+    },
+    "dependencies": "The frozen definitions use Mathlib and match the fixed TrureTuring definitions by renaming. The source question and its definitions are fixed to arXiv:2212.06090v2, pp. 1–4.",
+    "domains": "Entry laws are Borel probability measures on the complex numbers. Spectral measures, including the square Marchenko–Pastur law, are on nonnegative reals and energies are extended real.",
+    "nonvacuity": "The normalized complex Gaussian satisfies the entry hypotheses and yields the square Laguerre model. Every admissible law gives a mean spectral probability measure with first moment one.",
+    "preparer": "site-publication-d9dbd3239f9b8dbec25a806ecfe3d26233c616ad",
+    "reviewer": "site-review-mjj2Ypwa1urLpPKiTWSL1dJ1uG0jAKtFvczA-ThVyIY",
+    "source_sha256": "823f102da65476a819826014548f98afb2803cb47551e24b42aa9e59f82b7068",
+    "target_digest": "96858108191cc5d7be5d1360a079d5888198f0deecbaf1303a43a5dda64042d6"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Djalil Chafaï",
+      "Benjamin Dadoun",
+      "Pierre Youssef"
+    ],
+    "locator": "arXiv:2212.06090v2, §1, Question 1.3, printed and PDF p. 4. See pp. 1–2 for the empirical spectral distribution and logarithmic energy.",
+    "path": "README.md",
+    "prior_credit": "Chafaï, Dadoun, and Youssef posed Question 1.3. Their Theorem 1.3 gives a positive answer for the square Laguerre unitary ensemble.",
+    "revision": "d9dbd3239f9b8dbec25a806ecfe3d26233c616ad",
+    "sha256": "823f102da65476a819826014548f98afb2803cb47551e24b42aa9e59f82b7068"
+  },
+  "source_digest": "823f102da65476a819826014548f98afb2803cb47551e24b42aa9e59f82b7068",
+  "sources": {
+    "README.md": {
+      "sha256": "823f102da65476a819826014548f98afb2803cb47551e24b42aa9e59f82b7068"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen MeasureTheory Filter\nopen scoped BigOperators ENNReal Matrix Topology\n\ntheorem CDYCovarianceLogEnergy.gramHermitian (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) :\n    (A * Aᴴ).IsHermitian := by\n  exact Matrix.isHermitian_mul_conjTranspose_self A\n\nnoncomputable def CDYCovarianceLogEnergy.gramEigenvalue (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ)\n    (i : Fin n) : ℝ := (CDYCovarianceLogEnergy.gramHermitian n A).eigenvalues i\n\nnoncomputable def CDYCovarianceLogEnergy.empiricalSpectralMeasure (n : ℕ) (_hn : 0 < n)\n    (A : Matrix (Fin n) (Fin n) ℂ) : Measure ℝ :=\n  (n : ℝ≥0∞)⁻¹ • ∑ i : Fin n, Measure.dirac (CDYCovarianceLogEnergy.gramEigenvalue n A i / n)\n\ndef CDYCovarianceLogEnergy.EntryLaw (μ : Measure ℂ) : Prop :=\n  μ Set.univ = 1 ∧\n    Integrable (fun z : ℂ => z) μ ∧\n    Integrable (fun z : ℂ => ‖z‖ ^ 2) μ ∧\n    (∫ z : ℂ, z ∂μ) = 0 ∧\n    (∫ z : ℂ, ‖z‖ ^ 2 ∂μ) = 1\n\nnoncomputable def CDYCovarianceLogEnergy.matrixLaw (n : ℕ) (μ : Measure ℂ) :\n    Measure (Matrix (Fin n) (Fin n) ℂ) :=\n  Measure.map (fun f : Fin n × Fin n → ℂ => fun i j => f (i, j))\n    (Measure.pi (fun _ : Fin n × Fin n => μ))\n\nnoncomputable def CDYCovarianceLogEnergy.meanSpectralMeasure (n : ℕ) (hn : 0 < n)\n    (μ : Measure ℂ) : Measure ℝ :=\n  (CDYCovarianceLogEnergy.matrixLaw n μ).bind (fun A => CDYCovarianceLogEnergy.empiricalSpectralMeasure n hn A)\n\nnoncomputable def CDYCovarianceLogEnergy.logPositiveKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then ∞ else ENNReal.ofReal (max (Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYCovarianceLogEnergy.logNegativeKernel (x y : ℝ) : ℝ≥0∞ :=\n  if x = y then 0 else ENNReal.ofReal (max (-Real.log (1 / |x - y|)) 0)\n\nnoncomputable def CDYCovarianceLogEnergy.logarithmicEnergy (μ : Measure ℝ) : EReal :=\n  (∫⁻ x, ∫⁻ y, CDYCovarianceLogEnergy.logPositiveKernel x y ∂μ ∂μ : EReal) -\n    (∫⁻ x, ∫⁻ y, CDYCovarianceLogEnergy.logNegativeKernel x y ∂μ ∂μ : EReal)\n\nnoncomputable def CDYCovarianceLogEnergy.firstMoment (μ : Measure ℝ) : EReal :=\n  ENNReal.toEReal (∫⁻ x, ENNReal.ofReal (max x 0) ∂μ)\n\nnoncomputable def CDYCovarianceLogEnergy.penalizedEnergy (μ : Measure ℝ) : EReal :=\n  CDYCovarianceLogEnergy.logarithmicEnergy μ + CDYCovarianceLogEnergy.firstMoment μ\n\nnoncomputable def CDYCovarianceLogEnergy.marchenkoPasturDensity (x : ℝ) : ℝ≥0∞ :=\n  if 0 < x then\n    ENNReal.ofReal (Real.sqrt (max (4 - x) 0) /\n      (2 * Real.pi * Real.sqrt x))\n  else 0\n\nnoncomputable def CDYCovarianceLogEnergy.marchenkoPastur : Measure ℝ :=\n  Measure.withDensity (Measure.restrict MeasureTheory.volume (Set.Ici 0))\n    CDYCovarianceLogEnergy.marchenkoPasturDensity\n\n/-- Chafaï–Dadoun–Youssef, Question 1.3 for square sample covariance matrices. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (μ : Measure ℂ), CDYCovarianceLogEnergy.EntryLaw μ →\n    (∀ n : ℕ,\n      CDYCovarianceLogEnergy.penalizedEnergy (CDYCovarianceLogEnergy.meanSpectralMeasure (n + 2) (by omega) μ) ≤\n        CDYCovarianceLogEnergy.penalizedEnergy (CDYCovarianceLogEnergy.meanSpectralMeasure (n + 1) (by omega) μ)) ∧\n    Tendsto\n      (fun n : ℕ => CDYCovarianceLogEnergy.penalizedEnergy (CDYCovarianceLogEnergy.meanSpectralMeasure (n + 1) (by omega) μ))\n      atTop (nhds (CDYCovarianceLogEnergy.penalizedEnergy CDYCovarianceLogEnergy.marchenkoPastur))\n",
+    "state": "preparing",
+    "target_digest": "96858108191cc5d7be5d1360a079d5888198f0deecbaf1303a43a5dda64042d6"
+  },
+  "target_id": "proposition"
+}
